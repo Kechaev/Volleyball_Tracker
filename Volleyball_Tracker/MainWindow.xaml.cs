@@ -22,13 +22,14 @@ namespace Volleyball_Tracker
     {
         private List<Player> team1Players;
         private Dictionary<Button, Border> buttonToIcon;
+        private Dictionary<Button, Label> buttonToJerseyNumber;
         private Button selectedButton;
 
         public MainWindow()
         {
             InitializeComponent();
-            LoadPlayers();
             WireButtonsToIcons();
+            LoadPlayers();
         }
 
         private void LoadPlayers()
@@ -40,8 +41,15 @@ namespace Volleyball_Tracker
 
             for (int i = 0; i < buttons.Length && i < team1Players.Count; i++)
             {
-                buttons[i].Content = team1Players[i].FullName;
-                buttons[i].Tag = team1Players[i];
+                var player = team1Players[i];
+
+                buttons[i].Content = player.FullName;
+                buttons[i].Tag = player;
+
+                if (buttonToJerseyNumber.TryGetValue(buttons[i], out var label))
+                {
+                    label.Content = player.JerseyNumber;
+                }
             }
         }
 
@@ -64,6 +72,23 @@ namespace Volleyball_Tracker
                 { T2Player6, T2Icon6 }
 
                 // Libero logic not figured out yet
+            };
+
+            buttonToJerseyNumber = new Dictionary<Button, Label>()
+            {
+                { T1Player1, T1Icon1Label },
+                { T1Player2, T1Icon2Label },
+                { T1Player3, T1Icon3Label },
+                { T1Player4, T1Icon4Label },
+                { T1Player5, T1Icon5Label },
+                { T1Player6, T1Icon6Label },
+
+                { T2Player1, T2Icon1Label },
+                { T2Player2, T2Icon2Label },
+                { T2Player3, T2Icon3Label },
+                { T2Player4, T2Icon4Label },
+                { T2Player5, T2Icon5Label },
+                { T2Player6, T2Icon6Label }
             };
         }
 
