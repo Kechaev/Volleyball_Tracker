@@ -7,12 +7,13 @@ using System.Threading.Tasks;
 
 namespace Volleyball_Tracker.Classes
 {
-    internal class Player
+    public class Player
     {
         private string firstName;
         private string lastName;
-        private string nationality;
+        private string nationality; // Stored as the Country Code (CC)
         private string club;
+        private DateTime DateOfBirth;
         private string position;
         private int jerseyNumber;
         private int heightCM;
@@ -21,7 +22,7 @@ namespace Volleyball_Tracker.Classes
         private string serveType;
         private string avatarFilePath;
 
-        public Player(string firstName, string lastName, string nationality, string club, string position, int jerseyNumber, int heightCM, float weightKG, bool isRightHanded, string serveType, string avatarFilePath)
+        public Player(string firstName, string lastName, string nationality, string club, string position, int jerseyNumber, int heightCM, float weightKG, DateTime DateOfBirth, bool isRightHanded, string serveType, string avatarFilePath)
         {
             this.firstName = firstName;
             this.lastName = lastName;
@@ -31,6 +32,7 @@ namespace Volleyball_Tracker.Classes
             this.jerseyNumber = jerseyNumber;
             this.heightCM = heightCM;
             this.weightKG = weightKG;
+            this.DateOfBirth = DateOfBirth;
             this.isRightHanded = isRightHanded;
             this.serveType = serveType;
             this.avatarFilePath = avatarFilePath;
@@ -57,6 +59,23 @@ namespace Volleyball_Tracker.Classes
         public string ServeType { get => serveType; set => serveType = value; }
         public string AvatarFilePath { get => avatarFilePath; set => avatarFilePath = value; }
         public string FullName => $"{FirstName} {LastName}";
-
+        public string FlagImagePath => $"pack://application:,,,/Files/Flags/{Nationality.ToLower()}.png";
+        public int age
+        {
+            get
+            {
+                var today = DateTime.Today;
+                int age = today.Year - DateOfBirth.Year;
+                if (DateOfBirth.Date > today.AddYears(-age)) age--;
+                return age;
+            }
+        }
+        public string DateOfBirthString
+        {
+            get
+            {
+                return $"{DateOfBirth:dd/MM/yyyy}";
+            }
+        }
     }
 }

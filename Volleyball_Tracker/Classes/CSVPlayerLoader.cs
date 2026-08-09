@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.IO;
+using System.Globalization;
 
 namespace Volleyball_Tracker.Classes
 {
@@ -21,20 +22,19 @@ namespace Volleyball_Tracker.Classes
 
                 var fields = line.Split(',').Select(f => f.Trim()).ToArray();
 
-                players.Add(new Player
-                {
-                    FirstName = fields[0],
-                    LastName = fields[1],
-                    Nationality = fields[2],
-                    Club = fields[3],
-                    Position = fields[4],
-                    JerseyNumber = int.Parse(fields[5]),
-                    HeightCM = int.Parse(fields[6]),
-                    WeightKG = float.Parse(fields[7]),
-                    IsRightHanded = bool.Parse(fields[8]),
-                    ServeType = fields[9],
-                    AvatarFilePath = fields[10]
-                });
+                players.Add(new Player(
+                    fields[0],
+                    fields[1],
+                    fields[2],
+                    fields[3],
+                    fields[4],
+                    int.Parse(fields[5]),
+                    int.Parse(fields[6]),
+                    float.Parse(fields[7]),
+                    DateTime.ParseExact(fields[8], "dd/MM/yyyy", CultureInfo.InvariantCulture),
+                    bool.Parse(fields[9]),
+                    fields[10],
+                    fields[11]));
             }
 
             return players;
