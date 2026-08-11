@@ -77,5 +77,6 @@ namespace Volleyball_Tracker.Classes
                 return $"{DateOfBirth:dd/MM/yyyy}";
             }
         }
+        public string FaceShotPath => $"pack://application:,,,/Files/faceshot/{FirstName}{LastName}.png";
     }
 }

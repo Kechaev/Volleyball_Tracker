@@ -1,118 +1,89 @@
-﻿
-using System;
-using System.IO;using System.Text;
+﻿using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Media.Animation;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 using Volleyball_Tracker.Classes;
 
 namespace Volleyball_Tracker
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
         private List<Player> team1Players;
-        private Dictionary<Button, Border> buttonToIcon;
-        private Dictionary<Button, Label> buttonToJerseyNumber;
-        private Button selectedButton;
+        private List<Player> team2Players;
+
+        private Dictionary<Player, Border> playerToIcon;
+        private Dictionary<Player, Label> playerToJerseyLabel;
+
+        private Player selectedPlayer;
 
         public MainWindow()
         {
             InitializeComponent();
-            WireButtonsToIcons();
             LoadPlayers();
+            WireButtonsToIcons();
         }
 
         private void LoadPlayers()
         {
-            string csvPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Files", "Players.csv");
-            team1Players = CSVPlayerLoader.LoadPlayers(csvPath);
+            string team1CsvPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Files", "Players.csv");
+            team1Players = CSVPlayerLoader.LoadPlayers(team1CsvPath);
+            Team1RosterControl.ItemsSource = team1Players;
 
-            var buttons = new[] { T1Player1, T1Player2, T1Player3, T1Player4, T1Player5, T1Player6, T1PlayerL };
-
-            for (int i = 0; i < buttons.Length && i < team1Players.Count; i++)
-            {
-                var player = team1Players[i];
-
-                buttons[i].Content = player.FullName;
-                buttons[i].Tag = player;
-
-                if (buttonToJerseyNumber.TryGetValue(buttons[i], out var label))
-                {
-                    label.Content = player.JerseyNumber;
-                }
-            }
+            // Team 2 has no CSV yet — placeholder empty list so the ItemsControl has something to bind to
+            team2Players = new List<Player>();
+            Team2RosterControl.ItemsSource = team2Players;
         }
 
         private void WireButtonsToIcons()
         {
-            buttonToIcon = new Dictionary<Button, Border>
+            var team1Icons = new[] { T1Icon1, T1Icon2, T1Icon3, T1Icon4, T1Icon5, T1Icon6 };
+            var team1Labels = new[] { T1Icon1Label, T1Icon2Label, T1Icon3Label, T1Icon4Label, T1Icon5Label, T1Icon6Label };
+
+            var team2Icons = new[] { T2Icon1, T2Icon2, T2Icon3, T2Icon4, T2Icon5, T2Icon6 };
+            var team2Labels = new[] { T2Icon1Label, T2Icon2Label, T2Icon3Label, T2Icon4Label, T2Icon5Label, T2Icon6Label };
+
+            playerToIcon = new Dictionary<Player, Border>();
+            playerToJerseyLabel = new Dictionary<Player, Label>();
+
+            // First 6 players in the loaded list map to the 6 court zones.
+            // Anyone beyond index 5 (subs, libero) has no zone icon yet.
+            for (int i = 0; i < team1Icons.Length && i < team1Players.Count; i++)
             {
-                { T1Player1, T1Icon1 },
-                { T1Player2, T1Icon2 },
-                { T1Player3, T1Icon3 },
-                { T1Player4, T1Icon4 },
-                { T1Player5, T1Icon5 },
-                { T1Player6, T1Icon6 },
+                playerToIcon[team1Players[i]] = team1Icons[i];
+                playerToJerseyLabel[team1Players[i]] = team1Labels[i];
+                team1Labels[i].Content = team1Players[i].JerseyNumber;
+            }
 
-                { T2Player1, T2Icon1 },
-                { T2Player2, T2Icon2 },
-                { T2Player3, T2Icon3 },
-                { T2Player4, T2Icon4 },
-                { T2Player5, T2Icon5 },
-                { T2Player6, T2Icon6 }
-
-                // Libero logic not figured out yet
-            };
-
-            buttonToJerseyNumber = new Dictionary<Button, Label>()
+            for (int i = 0; i < team2Icons.Length && i < team2Players.Count; i++)
             {
-                { T1Player1, T1Icon1Label },
-                { T1Player2, T1Icon2Label },
-                { T1Player3, T1Icon3Label },
-                { T1Player4, T1Icon4Label },
-                { T1Player5, T1Icon5Label },
-                { T1Player6, T1Icon6Label },
-
-                { T2Player1, T2Icon1Label },
-                { T2Player2, T2Icon2Label },
-                { T2Player3, T2Icon3Label },
-                { T2Player4, T2Icon4Label },
-                { T2Player5, T2Icon5Label },
-                { T2Player6, T2Icon6Label }
-            };
+                playerToIcon[team2Players[i]] = team2Icons[i];
+                playerToJerseyLabel[team2Players[i]] = team2Labels[i];
+                team2Labels[i].Content = team2Players[i].JerseyNumber;
+            }
         }
 
         private void PlayerButton_Click(object sender, RoutedEventArgs e)
         {
             var button = (Button)sender;
+            var player = button.DataContext as Player;
+            if (player == null) return;
 
-            if (selectedButton != null && buttonToIcon.TryGetValue(selectedButton, out var previousIcon))
+            if (selectedPlayer != null && playerToIcon.TryGetValue(selectedPlayer, out var previousIcon))
             {
                 StopPulse(previousIcon, 0);
             }
 
-            selectedButton = button;
+            selectedPlayer = player;
 
-            if (buttonToIcon.TryGetValue(button, out var icon))
+            if (playerToIcon.TryGetValue(player, out var icon))
             {
                 StartPulse(icon);
             }
 
-            var player = button.Tag as Player;
-            if (player == null) return;
-
             DetailPlayerName.Content = player.FullName;
-            DetailNationality.Source = new BitmapImage(new Uri(player.FlagImagePath, UriKind.Absolute));
+            DetailNationality.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri(player.FlagImagePath, UriKind.Absolute));
             DetailDateOfBirth.Content = player.DateOfBirthString;
             DetailAge.Content = $"({player.age})";
             DetailClub.Content = player.Club;
@@ -127,9 +98,10 @@ namespace Volleyball_Tracker
         private void PlayerButton_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
         {
             var button = (Button)sender;
-            if (button == selectedButton) return;
+            var player = button.DataContext as Player;
+            if (player == null || player == selectedPlayer) return;
 
-            if (buttonToIcon.TryGetValue(button, out var icon))
+            if (playerToIcon.TryGetValue(player, out var icon))
             {
                 StartPulse(icon);
             }
@@ -138,11 +110,29 @@ namespace Volleyball_Tracker
         private void PlayerButton_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
         {
             var button = (Button)sender;
-            if (button == selectedButton) return;
+            var player = button.DataContext as Player;
+            if (player == null || player == selectedPlayer) return;
 
-            if (buttonToIcon.TryGetValue(button, out var icon))
+            if (playerToIcon.TryGetValue(player, out var icon))
             {
                 StopPulse(icon, 0);
+            }
+        }
+
+        private void FaceImage_ImageFailed(object sender, ExceptionRoutedEventArgs e)
+        {
+            var image = (Image)sender;
+            image.Visibility = Visibility.Collapsed;
+
+            if (image.Parent is Grid grid)
+            {
+                foreach (var child in grid.Children)
+                {
+                    if (child is TextBlock fallback)
+                    {
+                        fallback.Visibility = Visibility.Visible;
+                    }
+                }
             }
         }
 

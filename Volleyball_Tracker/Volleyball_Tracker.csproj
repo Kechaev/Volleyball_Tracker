@@ -9,6 +9,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Files\faceshot\ivankechaev.png" />
+    <None Remove="Files\faceshot\ryanwong.png" />
+    <None Remove="Files\faceshot\tomfrood.png" />
     <None Remove="Files\flags\ad.png" />
     <None Remove="Files\flags\ae.png" />
     <None Remove="Files\flags\af.png" />
@@ -273,6 +276,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Files\faceshot\ivankechaev.png" />
+    <Resource Include="Files\faceshot\ryanwong.png" />
+    <Resource Include="Files\faceshot\tomfrood.png" />
     <Resource Include="Files\flags\ad.png" />
     <Resource Include="Files\flags\ae.png" />
     <Resource Include="Files\flags\af.png" />
