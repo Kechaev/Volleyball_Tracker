@@ -31,7 +31,7 @@ namespace Volleyball_Tracker
             team1Players = CSVPlayerLoader.LoadPlayers(team1CsvPath);
             Team1RosterControl.ItemsSource = team1Players;
 
-            // Team 2 has no CSV yet — placeholder empty list so the ItemsControl has something to bind to
+            // Team 2 has no CSV yet
             team2Players = new List<Player>();
             Team2RosterControl.ItemsSource = team2Players;
         }
@@ -47,8 +47,6 @@ namespace Volleyball_Tracker
             playerToIcon = new Dictionary<Player, Border>();
             playerToJerseyLabel = new Dictionary<Player, Label>();
 
-            // First 6 players in the loaded list map to the 6 court zones.
-            // Anyone beyond index 5 (subs, libero) has no zone icon yet.
             for (int i = 0; i < team1Icons.Length && i < team1Players.Count; i++)
             {
                 playerToIcon[team1Players[i]] = team1Icons[i];

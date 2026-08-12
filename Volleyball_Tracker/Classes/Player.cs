@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace Volleyball_Tracker.Classes
 {
@@ -77,6 +78,9 @@ namespace Volleyball_Tracker.Classes
                 return $"{DateOfBirth:dd/MM/yyyy}";
             }
         }
-        public string FaceShotPath => $"pack://application:,,,/Files/faceshot/{FirstName}{LastName}.png";
+        public string FaceShotPath => $"pack://application:,,,/Files/faceshot/{avatarFilePath}";
+        public bool HasFaceShot => AvatarFilePath.EndsWith("/");
+        public Visibility ImageVisibility => HasFaceShot ? Visibility.Collapsed : Visibility.Visible;
+        public Visibility NameVisibility => HasFaceShot ? Visibility.Visible : Visibility.Collapsed;
     }
 }
