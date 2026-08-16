@@ -224,5 +224,27 @@ namespace Volleyball_Tracker
             T2ScoreText.Text = "0";
             scoreHistory.Clear();
         }
+
+        private void ResetPoints_Click(object sender, RoutedEventArgs e)
+        {
+            var result = MessageBox.Show(
+            "Reset the entire match? This will clear both teams' scores and sets.",
+            "Confirm Reset",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+            if (result != MessageBoxResult.Yes) return;
+
+            team1Score = 0;
+            team2Score = 0;
+            team1Sets = 0;
+            team2Sets = 0;
+            scoreHistory.Clear();
+
+            T1ScoreText.Text = "0";
+            T2ScoreText.Text = "0";
+            T1SetsText.Text = "Sets: 0";
+            T2SetsText.Text = "Sets: 0";
+        }
     }
 }
