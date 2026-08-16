@@ -154,5 +154,75 @@ namespace Volleyball_Tracker
             brush.BeginAnimation(Brush.OpacityProperty, null);
             brush.Opacity = finalOpacity;
         }
+
+        // Score Logic
+
+        private int team1Score = 0;
+        private int team2Score = 0;
+        private int team1Sets = 0;
+        private int team2Sets = 0;
+        private Stack<int> scoreHistory = new Stack<int>();
+
+        private void Team1AddPoint_Click(object sender, RoutedEventArgs e)
+        {
+            team1Score++;
+            scoreHistory.Push(1);
+            T1ScoreText.Text = team1Score.ToString();
+            CheckForSetWin();
+        }
+
+        private void Team2AddPoint_Click(object sender, RoutedEventArgs e)
+        {
+            team2Score++;
+            scoreHistory.Push(2);
+            T2ScoreText.Text = team2Score.ToString();
+            CheckForSetWin();
+        }
+
+        private void UndoLastPoint_Click(object sender, RoutedEventArgs e)
+        {
+            if (scoreHistory.Count == 0) return;
+
+            int lastScoringTeam = scoreHistory.Pop();
+
+            if (lastScoringTeam == 1)
+            {
+                team1Score--;
+                T1ScoreText.Text = team1Score.ToString();
+            }
+            else
+            {
+                team2Score--;
+                T2ScoreText.Text = team2Score.ToString();
+            }
+        }
+
+        private void CheckForSetWin()
+        {
+            bool team1Wins = team1Score >= 25 && (team1Score - team2Score) >= 2;
+            bool team2Wins = team2Score >= 25 && (team2Score - team1Score) >= 2;
+
+            if (team1Wins)
+            {
+                team1Sets++;
+                T1SetsText.Text = $"Sets: {team1Sets}";
+                StartNewSet();
+            }
+            else if (team2Wins)
+            {
+                team2Sets++;
+                T2SetsText.Text = $"Sets: {team2Sets}";
+                StartNewSet();
+            }
+        }
+
+        private void StartNewSet()
+        {
+            team1Score = 0;
+            team2Score = 0;
+            T1ScoreText.Text = "0";
+            T2ScoreText.Text = "0";
+            scoreHistory.Clear();
+        }
     }
 }
