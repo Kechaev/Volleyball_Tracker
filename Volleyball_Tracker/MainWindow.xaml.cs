@@ -199,20 +199,41 @@ namespace Volleyball_Tracker
 
         private void CheckForSetWin()
         {
-            bool team1Wins = team1Score >= 25 && (team1Score - team2Score) >= 2;
-            bool team2Wins = team2Score >= 25 && (team2Score - team1Score) >= 2;
+            int target = CurrentSetTarget;
 
-            if (team1Wins)
+            bool team1ReachedTarget = pointCapEnabled
+                ? team1Score >= Math.Min(target, PointCap) && (team1Score - team2Score >= 2 || team1Score == PointCap)
+                : team1Score >= target && (team1Score - team2Score) >= 2;
+
+            bool team2ReachedTarget = pointCapEnabled
+                ? team2Score >= Math.Min(target, PointCap) && (team2Score - team1Score >= 2 || team2Score == PointCap)
+                : team2Score >= target && (team2Score - team1Score) >= 2;
+
+            if (team1ReachedTarget)
             {
                 team1Sets++;
                 T1SetsText.Text = $"Sets: {team1Sets}";
                 StartNewSet();
+                CheckForMatchWin();
             }
-            else if (team2Wins)
+            else if (team2ReachedTarget)
             {
                 team2Sets++;
                 T2SetsText.Text = $"Sets: {team2Sets}";
                 StartNewSet();
+                CheckForMatchWin();
+            }
+        }
+
+        private void CheckForMatchWin()
+        {
+            if (team1Sets == SetsNeededToWin)
+            {
+                MessageBox.Show("Team 1 wins the match!", "Match Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else if (team2Sets == SetsNeededToWin)
+            {
+                MessageBox.Show("Team 2 wins the match!", "Match Complete", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
@@ -245,6 +266,44 @@ namespace Volleyball_Tracker
             T2ScoreText.Text = "0";
             T1SetsText.Text = "Sets: 0";
             T2SetsText.Text = "Sets: 0";
+        }
+
+        public enum MatchFormat { BestOfThree, BestOfFive }
+
+        private MatchFormat matchFormat = MatchFormat.BestOfThree;
+        private bool decidingSetTo15 = true;
+        private bool pointCapEnabled = false;
+        private const int PointCap = 30;
+
+        private int SetsNeededToWin => matchFormat == MatchFormat.BestOfThree ? 2 : 3;
+        private int TotalPossibleSets => matchFormat == MatchFormat.BestOfThree ? 3 : 5;
+
+        private bool IsDecidingSet => (team1Sets + team2Sets + 1) == TotalPossibleSets;
+
+        private int CurrentSetTarget => IsDecidingSet && decidingSetTo15 ? 15 : 25;
+
+        private void BestOf3_Click(object sender, RoutedEventArgs e)
+        {
+            matchFormat = MatchFormat.BestOfThree;
+            BestOf3MenuItem.IsChecked = true;
+            BestOf5MenuItem.IsChecked = false;
+        }
+
+        private void BestOf5_Click(object sender, RoutedEventArgs e)
+        {
+            matchFormat = MatchFormat.BestOfFive;
+            BestOf5MenuItem.IsChecked = true;
+            BestOf3MenuItem.IsChecked = false;
+        }
+
+        private void DecidingSetToggle_Click(object sender, RoutedEventArgs e)
+        {
+            decidingSetTo15 = DecidingSetTo15MenuItem.IsChecked;
+        }
+
+        private void PointCapToggle_Click(object sender, RoutedEventArgs e)
+        {
+            pointCapEnabled = RallyPointCapMenuItem.IsChecked;
         }
     }
 }

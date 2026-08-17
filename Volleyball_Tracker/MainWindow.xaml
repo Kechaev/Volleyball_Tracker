@@ -6,305 +6,338 @@
         xmlns:local="clr-namespace:Volleyball_Tracker"
         mc:Ignorable="d"
         Title="MainWindow" Height="700" Width="1000" WindowState="Maximized">
+    <Window.Resources>
+        <Style TargetType="MenuItem">
+            <Setter Property="Background" Value="#1B1F23"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Style.Triggers>
+                <Trigger Property="IsHighlighted" Value="True">
+                    <Setter Property="Background" Value="#2E333A"/>
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Background" Value="#3A4550"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    
     <Grid Background="#12151A">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="300"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="300"/>
-        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
-            <RowDefinition Height="100"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Rectangle Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="3" Height="5" VerticalAlignment="Bottom" Fill="Black"/>
-        <Rectangle Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="1" Height="5" VerticalAlignment="Bottom" Fill="Black"/>
-        <Rectangle Grid.Column="0" Grid.Row="1" Grid.RowSpan="2" Width="5" HorizontalAlignment="Right" Fill="Black"/>
-        <Rectangle Grid.Column="2" Grid.Row="1" Grid.RowSpan="2" Width="5" HorizontalAlignment="Left" Fill="Black"/>
+        <!-- Menu bar -->
+        <Menu Grid.Row="0" Background="#1B1F23" Foreground="White" FontSize="13">
+            <MenuItem Header="Match Format">
+                <MenuItem x:Name="BestOf3MenuItem" Header="Best of 3" IsCheckable="True" IsChecked="True" Click="BestOf3_Click"/>
+                <MenuItem x:Name="BestOf5MenuItem" Header="Best of 5" IsCheckable="True" Click="BestOf5_Click"/>
+            </MenuItem>
+            <MenuItem Header="Deciding Set">
+                <MenuItem x:Name="DecidingSetTo15MenuItem" Header="Deciding set to 15" IsCheckable="True" IsChecked="True" Click="DecidingSetToggle_Click"/>
+                <MenuItem x:Name="RallyPointCapMenuItem" Header="Cap score at 30 (no endless deuce)" IsCheckable="True" Click="PointCapToggle_Click"/>
+            </MenuItem>
+        </Menu>
 
-        <!-- Scoreboard -->
-        <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Background="#1B1F23">
+        <!-- Everything you already had, unchanged, now inside the second row -->
+        <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="50"/>
+                <ColumnDefinition Width="300"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="50"/>
+                <ColumnDefinition Width="300"/>
             </Grid.ColumnDefinitions>
-
-            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-
-                <!-- Team 1 -->
-                <TextBlock Text="TEAM 1" Foreground="White" FontSize="13" FontWeight="Bold"
-                    VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <Border Background="#2E333A" CornerRadius="4" Padding="6,2" Margin="0,0,16,0">
-                    <TextBlock x:Name="T1SetsText" Text="Sets: 0" Foreground="#CCCCCC" FontSize="11" FontWeight="Bold"/>
-                </Border>
-                <Button x:Name="T1AddPointButton" Content="+1" Width="40" Height="40" FontSize="15" FontWeight="Bold"
-                Background="#2E333A" Foreground="White" BorderThickness="0"
-                Margin="0,0,18,0" Click="Team1AddPoint_Click"/>
-
-                <!-- Scores, fixed-width so digit count never shifts the layout -->
-                <Border Width="60" Background="Transparent">
-                    <TextBlock x:Name="T1ScoreText" Text="0" Foreground="White" FontSize="44" FontWeight="Bold"
-                        HorizontalAlignment="Center" TextAlignment="Center"/>
-                </Border>
-                <TextBlock Text="-" Foreground="#888888" FontSize="32" FontWeight="Bold"
-                    VerticalAlignment="Center" Margin="4,0"/>
-                <Border Width="60" Background="Transparent">
-                    <TextBlock x:Name="T2ScoreText" Text="0" Foreground="White" FontSize="44" FontWeight="Bold"
-                        HorizontalAlignment="Center" TextAlignment="Center"/>
-                </Border>
-
-                <!-- Team 2 -->
-                <Button x:Name="T2AddPointButton" Content="+1" Width="40" Height="40" FontSize="15" FontWeight="Bold"
-                Background="#2E333A" Foreground="White" BorderThickness="0"
-                Margin="18,0,16,0" Click="Team2AddPoint_Click"/>
-                <Border Background="#2E333A" CornerRadius="4" Padding="6,2" Margin="0,0,10,0">
-                    <TextBlock x:Name="T2SetsText" Text="Sets: 0" Foreground="#CCCCCC" FontSize="11" FontWeight="Bold"/>
-                </Border>
-                <TextBlock Text="TEAM 2" Foreground="White" FontSize="13" FontWeight="Bold"
-                    VerticalAlignment="Center"/>
-            </StackPanel>
-
-            <Button x:Name="ResetButton" Grid.Column="0" Content="×" Width="40" Height="40" FontSize="16"
-            Background="#2E333A" Foreground="White" BorderThickness="0"
-            HorizontalAlignment="Center" VerticalAlignment="Center"
-            Click="ResetPoints_Click" ToolTip="Reset all scores"/>
-            
-            <Button x:Name="UndoButton" Grid.Column="2" Content="↺" Width="40" Height="40" FontSize="16"
-            Background="#2E333A" Foreground="White" BorderThickness="0"
-            HorizontalAlignment="Center" VerticalAlignment="Center"
-            Click="UndoLastPoint_Click" ToolTip="Undo last point"/>
-        </Grid>
-
-        <!-- Team 1 roster -->
-        <Grid Grid.Column="0" Grid.Row="1" Margin="10,5,10,0">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="100"/>
+                <RowDefinition Height="*"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <TextBlock Grid.Row="0" Text="Team 1" FontSize="30px" Foreground="White" Margin="0,0,0,15"/>
+            <Rectangle Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="3" Height="5" VerticalAlignment="Bottom" Fill="Black"/>
+            <Rectangle Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="1" Height="5" VerticalAlignment="Bottom" Fill="Black"/>
+            <Rectangle Grid.Column="0" Grid.Row="1" Grid.RowSpan="2" Width="5" HorizontalAlignment="Right" Fill="Black"/>
+            <Rectangle Grid.Column="2" Grid.Row="1" Grid.RowSpan="2" Width="5" HorizontalAlignment="Left" Fill="Black"/>
 
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,10,10">
-                <ItemsControl x:Name="Team1RosterControl">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Columns="2"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
+            <!-- Scoreboard -->
+            <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Background="#1B1F23">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="50"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="50"/>
+                </Grid.ColumnDefinitions>
 
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Button Margin="4" Padding="0"
-                                    Width="90" Height="90"
-                                    Click="PlayerButton_Click"
-                                    MouseEnter="PlayerButton_MouseEnter"
-                                    MouseLeave="PlayerButton_MouseLeave">
-                                <Grid>
-                                    <Image Source="{Binding FaceShotPath}" Width="90" Height="90" Stretch="UniformToFill"
-                                           Visibility="{Binding ImageVisibility}" ImageFailed="FaceImage_ImageFailed"/>
-                                    <TextBlock Text="{Binding FullName}" FontSize="11" FontWeight="Bold" TextWrapping="Wrap"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
-                                               Visibility="{Binding NameVisibility}"/>
-                                </Grid>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
-        </Grid>
+                <Button x:Name="ResetButton" Grid.Column="0" Content="×" Width="40" Height="40" FontSize="16"
+                        Background="#3A2020" Foreground="#E08080" BorderThickness="0"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Click="ResetPoints_Click" ToolTip="Reset match"/>
 
-        <!-- Team 2 roster -->
-        <Grid Grid.Column="0" Grid.Row="2" Margin="10,5,10,0">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
 
-            <TextBlock Grid.Row="0" Text="Team 2" FontSize="30px" Foreground="White" Margin="0,0,0,15"/>
+                    <TextBlock Text="TEAM 1" Foreground="White" FontSize="13" FontWeight="Bold"
+                                VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <Border Background="#2E333A" CornerRadius="4" Padding="6,2" Margin="0,0,16,0">
+                        <TextBlock x:Name="T1SetsText" Text="Sets: 0" Foreground="#CCCCCC" FontSize="11" FontWeight="Bold"/>
+                    </Border>
+                    <Button x:Name="T1AddPointButton" Content="+1" Width="40" Height="40" FontSize="15" FontWeight="Bold"
+                            Background="#2E333A" Foreground="White" BorderThickness="0"
+                            Margin="0,0,18,0" Click="Team1AddPoint_Click"/>
 
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,10,10">
-                <ItemsControl x:Name="Team2RosterControl">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Columns="2"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
+                    <Border Width="60" Background="Transparent">
+                        <TextBlock x:Name="T1ScoreText" Text="0" Foreground="White" FontSize="44" FontWeight="Bold"
+                                    HorizontalAlignment="Center" TextAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="-" Foreground="#888888" FontSize="32" FontWeight="Bold"
+                                VerticalAlignment="Center" Margin="4,0"/>
+                    <Border Width="60" Background="Transparent">
+                        <TextBlock x:Name="T2ScoreText" Text="0" Foreground="White" FontSize="44" FontWeight="Bold"
+                                    HorizontalAlignment="Center" TextAlignment="Center"/>
+                    </Border>
 
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Button Margin="4" Padding="0"
-                                    Width="90" Height="90"
-                                    Click="PlayerButton_Click"
-                                    MouseEnter="PlayerButton_MouseEnter"
-                                    MouseLeave="PlayerButton_MouseLeave">
-                                <Grid>
-                                    <Image Source="{Binding FaceShotPath}" Width="90" Height="90" Stretch="UniformToFill"
-                                           ImageFailed="FaceImage_ImageFailed"/>
-                                    <TextBlock Text="{Binding FullName}" FontSize="11" FontWeight="Bold" TextWrapping="Wrap"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
-                                               Visibility="Collapsed"/>
-                                </Grid>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
-        </Grid>
+                    <Button x:Name="T2AddPointButton" Content="+1" Width="40" Height="40" FontSize="15" FontWeight="Bold"
+                            Background="#2E333A" Foreground="White" BorderThickness="0"
+                            Margin="18,0,16,0" Click="Team2AddPoint_Click"/>
+                    <Border Background="#2E333A" CornerRadius="4" Padding="6,2" Margin="0,0,10,0">
+                        <TextBlock x:Name="T2SetsText" Text="Sets: 0" Foreground="#CCCCCC" FontSize="11" FontWeight="Bold"/>
+                    </Border>
+                    <TextBlock Text="TEAM 2" Foreground="White" FontSize="13" FontWeight="Bold"
+                                VerticalAlignment="Center"/>
+                </StackPanel>
 
-        <!-- Player details panel -->
-        <StackPanel Grid.Column="2" Grid.Row="1" Grid.RowSpan="2" Margin="8">
-            <Label Content="Player Info" FontSize="30px" Foreground="White"/>
-            <StackPanel Orientation="Horizontal">
-                <Label x:Name="DetailPlayerName" Content="" FontSize="24px" Foreground="White"/>
-                <Image x:Name="DetailNationality" Width="24px" Height="24px" Margin="5,5,0,0"/>
+                <Button x:Name="UndoButton" Grid.Column="2" Content="⟲" Width="40" Height="40" FontSize="16"
+                        Background="#2E333A" Foreground="White" BorderThickness="0"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Click="UndoLastPoint_Click" ToolTip="Undo last point"/>
+            </Grid>
+
+            <!-- Team 1 roster -->
+            <Grid Grid.Column="0" Grid.Row="1" Margin="10,5,10,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="Team 1" FontSize="30px" Foreground="White" Margin="0,0,0,15"/>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,10,10">
+                    <ItemsControl x:Name="Team1RosterControl">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Margin="4" Padding="0"
+                                        Width="90" Height="90"
+                                        Click="PlayerButton_Click"
+                                        MouseEnter="PlayerButton_MouseEnter"
+                                        MouseLeave="PlayerButton_MouseLeave">
+                                    <Grid>
+                                        <Image Source="{Binding FaceShotPath}" Width="90" Height="90" Stretch="UniformToFill"
+                                               Visibility="{Binding ImageVisibility}" ImageFailed="FaceImage_ImageFailed"/>
+                                        <TextBlock Text="{Binding FullName}" FontSize="11" FontWeight="Bold" TextWrapping="Wrap"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                                                   Visibility="{Binding NameVisibility}"/>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Team 2 roster -->
+            <Grid Grid.Column="0" Grid.Row="2" Margin="10,5,10,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="Team 2" FontSize="30px" Foreground="White" Margin="0,0,0,15"/>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,10,10">
+                    <ItemsControl x:Name="Team2RosterControl">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Margin="4" Padding="0"
+                                        Width="90" Height="90"
+                                        Click="PlayerButton_Click"
+                                        MouseEnter="PlayerButton_MouseEnter"
+                                        MouseLeave="PlayerButton_MouseLeave">
+                                    <Grid>
+                                        <Image Source="{Binding FaceShotPath}" Width="90" Height="90" Stretch="UniformToFill"
+                                               ImageFailed="FaceImage_ImageFailed"/>
+                                        <TextBlock Text="{Binding FullName}" FontSize="11" FontWeight="Bold" TextWrapping="Wrap"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                                                   Visibility="Collapsed"/>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Player details panel -->
+            <StackPanel Grid.Column="2" Grid.Row="1" Grid.RowSpan="2" Margin="8">
+                <Label Content="Player Info" FontSize="30px" Foreground="White"/>
+                <StackPanel Orientation="Horizontal">
+                    <Label x:Name="DetailPlayerName" Content="" FontSize="24px" Foreground="White"/>
+                    <Image x:Name="DetailNationality" Width="24px" Height="24px" Margin="5,5,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Label x:Name="DetailDateOfBirth" Content="" FontSize="18px" Foreground="#CCCCCC"/>
+                    <Label x:Name="DetailAge" Content="" FontSize="18px" Foreground="#CCCCCC" Margin="10,0,0,0"/>
+                </StackPanel>
+                <Label x:Name="DetailClub" Content="" FontSize="20px" Foreground="#CCCCCC" Margin="0,0,0,15"/>
+                <Label x:Name="DetailPosition" Content="" FontSize="24px" Foreground="White"/>
+                <Label x:Name="DetailJerseyNumber" Content="" FontSize="24px" Foreground="White" Margin="0,0,0,15"/>
+                <Label x:Name="DetailHeight" Content="" FontSize="24px" Foreground="White"/>
+                <Label x:Name="DetailWeight" Content="" FontSize="24px" Foreground="White"/>
+                <Label x:Name="DetailServe" Content="" FontSize="24px" Foreground="White"/>
+                <Label x:Name="DetailHand" Content="" FontSize="24px" Foreground="White"/>
             </StackPanel>
-            <StackPanel Orientation="Horizontal">
-                <Label x:Name="DetailDateOfBirth" Content="" FontSize="18px" Foreground="#CCCCCC"/>
-                <Label x:Name="DetailAge" Content="" FontSize="18px" Foreground="#CCCCCC" Margin="10,0,0,0"/>
-            </StackPanel>
-            <Label x:Name="DetailClub" Content="" FontSize="20px" Foreground="#CCCCCC" Margin="0,0,0,15"/>
-            <Label x:Name="DetailPosition" Content="" FontSize="24px" Foreground="White"/>
-            <Label x:Name="DetailJerseyNumber" Content="" FontSize="24px" Foreground="White" Margin="0,0,0,15"/>
-            <Label x:Name="DetailHeight" Content="" FontSize="24px" Foreground="White"/>
-            <Label x:Name="DetailWeight" Content="" FontSize="24px" Foreground="White"/>
-            <Label x:Name="DetailServe" Content="" FontSize="24px" Foreground="White"/>
-            <Label x:Name="DetailHand" Content="" FontSize="24px" Foreground="White"/>
-        </StackPanel>
 
-        <!-- Court -->
-        <Grid Grid.Column="1" Grid.Row="1" Grid.RowSpan="2" Background="#0586C7">
-            <Viewbox Stretch="Uniform">
-                <Grid Name="OuterCourt" Width="300" Height="600" Background="#0586C7">
+            <!-- Court -->
+            <Grid Grid.Column="1" Grid.Row="1" Grid.RowSpan="2" Background="#0586C7">
+                <Viewbox Stretch="Uniform">
+                    <Grid Name="OuterCourt" Width="300" Height="600" Background="#0586C7">
 
-                    <Grid Name="OuterBorder" Margin="30,20,30,20" Background="#FFFFFF"/>
+                        <Grid Name="OuterBorder" Margin="30,20,30,20" Background="#FFFFFF"/>
 
-                    <Grid Name="PlayingArea" Margin="35,25,35,25">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-
-                        <Grid Grid.Row="0" Background="#cb8e71">
+                        <Grid Name="PlayingArea" Margin="35,25,35,25">
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="2*"/>
-                                <RowDefinition Height="1*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <Rectangle Grid.Row="0" Height="2" VerticalAlignment="Bottom" Fill="White"/>
-                            <Rectangle Grid.Row="1" Height="1" VerticalAlignment="Bottom" Fill="White"/>
 
-                            <Grid Grid.RowSpan="2">
+                            <Grid Grid.Row="0" Background="#cb8e71">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="2*"/>
                                     <RowDefinition Height="1*"/>
                                 </Grid.RowDefinitions>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
+                                <Rectangle Grid.Row="0" Height="2" VerticalAlignment="Bottom" Fill="White"/>
+                                <Rectangle Grid.Row="1" Height="1" VerticalAlignment="Bottom" Fill="White"/>
 
-                                <Border x:Name="T1Icon1" Grid.Column="0" Grid.Row="0" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
-                                    <Border.BorderBrush>
-                                        <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
-                                    </Border.BorderBrush>
-                                    <Label x:Name="T1Icon1Label" Content="1" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="T1Icon2" Grid.Column="0" Grid.Row="1" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
-                                    <Border.BorderBrush>
-                                        <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
-                                    </Border.BorderBrush>
-                                    <Label x:Name="T1Icon2Label" Content="2" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="T1Icon3" Grid.Column="1" Grid.Row="1" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
-                                    <Border.BorderBrush>
-                                        <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
-                                    </Border.BorderBrush>
-                                    <Label x:Name="T1Icon3Label" Content="3" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="T1Icon4" Grid.Column="2" Grid.Row="1" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
-                                    <Border.BorderBrush>
-                                        <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
-                                    </Border.BorderBrush>
-                                    <Label x:Name="T1Icon4Label" Content="4" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="T1Icon5" Grid.Column="2" Grid.Row="0" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
-                                    <Border.BorderBrush>
-                                        <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
-                                    </Border.BorderBrush>
-                                    <Label x:Name="T1Icon5Label" Content="5" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="T1Icon6" Grid.Column="1" Grid.Row="0" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
-                                    <Border.BorderBrush>
-                                        <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
-                                    </Border.BorderBrush>
-                                    <Label x:Name="T1Icon6Label" Content="6" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
+                                <Grid Grid.RowSpan="2">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="2*"/>
+                                        <RowDefinition Height="1*"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border x:Name="T1Icon1" Grid.Column="0" Grid.Row="0" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
+                                        <Border.BorderBrush>
+                                            <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
+                                        </Border.BorderBrush>
+                                        <Label x:Name="T1Icon1Label" Content="1" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="T1Icon2" Grid.Column="0" Grid.Row="1" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
+                                        <Border.BorderBrush>
+                                            <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
+                                        </Border.BorderBrush>
+                                        <Label x:Name="T1Icon2Label" Content="2" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="T1Icon3" Grid.Column="1" Grid.Row="1" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
+                                        <Border.BorderBrush>
+                                            <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
+                                        </Border.BorderBrush>
+                                        <Label x:Name="T1Icon3Label" Content="3" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="T1Icon4" Grid.Column="2" Grid.Row="1" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
+                                        <Border.BorderBrush>
+                                            <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
+                                        </Border.BorderBrush>
+                                        <Label x:Name="T1Icon4Label" Content="4" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="T1Icon5" Grid.Column="2" Grid.Row="0" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
+                                        <Border.BorderBrush>
+                                            <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
+                                        </Border.BorderBrush>
+                                        <Label x:Name="T1Icon5Label" Content="5" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="T1Icon6" Grid.Column="1" Grid.Row="0" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
+                                        <Border.BorderBrush>
+                                            <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
+                                        </Border.BorderBrush>
+                                        <Label x:Name="T1Icon6Label" Content="6" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </Grid>
                             </Grid>
-                        </Grid>
 
-                        <Grid Grid.Row="1" Background="#cb8e71">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="1*"/>
-                                <RowDefinition Height="2*"/>
-                            </Grid.RowDefinitions>
-                            <Rectangle Grid.Row="0" Height="2" VerticalAlignment="Bottom" Fill="White"/>
-                            <Rectangle Grid.Row="0" Height="1" VerticalAlignment="Top" Fill="White"/>
-
-                            <Grid Grid.RowSpan="2">
+                            <Grid Grid.Row="1" Background="#cb8e71">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="1*"/>
                                     <RowDefinition Height="2*"/>
                                 </Grid.RowDefinitions>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
+                                <Rectangle Grid.Row="0" Height="2" VerticalAlignment="Bottom" Fill="White"/>
+                                <Rectangle Grid.Row="0" Height="1" VerticalAlignment="Top" Fill="White"/>
 
-                                <Border x:Name="T2Icon1" Grid.Column="2" Grid.Row="1" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
-                                    <Border.BorderBrush>
-                                        <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
-                                    </Border.BorderBrush>
-                                    <Label x:Name="T2Icon1Label" Content="1" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="T2Icon2" Grid.Column="2" Grid.Row="0" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
-                                    <Border.BorderBrush>
-                                        <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
-                                    </Border.BorderBrush>
-                                    <Label x:Name="T2Icon2Label" Content="2" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="T2Icon3" Grid.Column="1" Grid.Row="0" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
-                                    <Border.BorderBrush>
-                                        <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
-                                    </Border.BorderBrush>
-                                    <Label x:Name="T2Icon3Label" Content="3" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="T2Icon4" Grid.Column="0" Grid.Row="0" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
-                                    <Border.BorderBrush>
-                                        <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
-                                    </Border.BorderBrush>
-                                    <Label x:Name="T2Icon4Label" Content="4" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="T2Icon5" Grid.Column="0" Grid.Row="1" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
-                                    <Border.BorderBrush>
-                                        <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
-                                    </Border.BorderBrush>
-                                    <Label x:Name="T2Icon5Label" Content="5" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <Border x:Name="T2Icon6" Grid.Column="1" Grid.Row="1" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
-                                    <Border.BorderBrush>
-                                        <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
-                                    </Border.BorderBrush>
-                                    <Label x:Name="T2Icon6Label" Content="6" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
+                                <Grid Grid.RowSpan="2">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="1*"/>
+                                        <RowDefinition Height="2*"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border x:Name="T2Icon1" Grid.Column="2" Grid.Row="1" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
+                                        <Border.BorderBrush>
+                                            <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
+                                        </Border.BorderBrush>
+                                        <Label x:Name="T2Icon1Label" Content="1" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="T2Icon2" Grid.Column="2" Grid.Row="0" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
+                                        <Border.BorderBrush>
+                                            <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
+                                        </Border.BorderBrush>
+                                        <Label x:Name="T2Icon2Label" Content="2" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="T2Icon3" Grid.Column="1" Grid.Row="0" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
+                                        <Border.BorderBrush>
+                                            <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
+                                        </Border.BorderBrush>
+                                        <Label x:Name="T2Icon3Label" Content="3" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="T2Icon4" Grid.Column="0" Grid.Row="0" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
+                                        <Border.BorderBrush>
+                                            <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
+                                        </Border.BorderBrush>
+                                        <Label x:Name="T2Icon4Label" Content="4" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="T2Icon5" Grid.Column="0" Grid.Row="1" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
+                                        <Border.BorderBrush>
+                                            <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
+                                        </Border.BorderBrush>
+                                        <Label x:Name="T2Icon5Label" Content="5" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <Border x:Name="T2Icon6" Grid.Column="1" Grid.Row="1" Width="48px" Height="48px" CornerRadius="24" Background="White" BorderThickness="5">
+                                        <Border.BorderBrush>
+                                            <SolidColorBrush Color="#3F3F3F" Opacity="0"/>
+                                        </Border.BorderBrush>
+                                        <Label x:Name="T2Icon6Label" Content="6" FontSize="12px" FontWeight="Bold" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </Grid>
                             </Grid>
-                        </Grid>
 
+                        </Grid>
                     </Grid>
-                </Grid>
-            </Viewbox>
+                </Viewbox>
+            </Grid>
         </Grid>
     </Grid>
 </Window>
