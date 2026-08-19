@@ -13,16 +13,23 @@ namespace Volleyball_Tracker
         private List<Player> team1Players;
         private List<Player> team2Players;
 
+        // Zone lists replace the old fixed player->icon mapping.
+        // Index 0-5 corresponds directly to Icon1-Icon6 for each team.
+        private List<Player> team1Zones;
+        private List<Player> team2Zones;
+
         private Dictionary<Player, Border> playerToIcon;
         private Dictionary<Player, Label> playerToJerseyLabel;
 
         private Player selectedPlayer;
 
+        private int servingTeam = 1; // Team 1 serves first by default — flag this if you want it configurable
+
         public MainWindow()
         {
             InitializeComponent();
             LoadPlayers();
-            WireButtonsToIcons();
+            InitializeZones();
         }
 
         private void LoadPlayers()
@@ -36,7 +43,25 @@ namespace Volleyball_Tracker
             Team2RosterControl.ItemsSource = team2Players;
         }
 
-        private void WireButtonsToIcons()
+        private void InitializeZones()
+        {
+            team1Zones = new List<Player>(new Player[6]);
+            team2Zones = new List<Player>(new Player[6]);
+
+            for (int i = 0; i < 6 && i < team1Players.Count; i++)
+                team1Zones[i] = team1Players[i];
+
+            for (int i = 0; i < 6 && i < team2Players.Count; i++)
+                team2Zones[i] = team2Players[i];
+
+            RefreshIconDisplay();
+            UpdateBallVisibility();
+            UpdateSwapServeButtonAvailability();
+        }
+
+        // Rebuilds the icon/label lookup dictionaries from the current zone lists.
+        // Call this any time a zone list changes (rotation, subs later, etc).
+        private void RefreshIconDisplay()
         {
             var team1Icons = new[] { T1Icon1, T1Icon2, T1Icon3, T1Icon4, T1Icon5, T1Icon6 };
             var team1Labels = new[] { T1Icon1Label, T1Icon2Label, T1Icon3Label, T1Icon4Label, T1Icon5Label, T1Icon6Label };
@@ -47,19 +72,54 @@ namespace Volleyball_Tracker
             playerToIcon = new Dictionary<Player, Border>();
             playerToJerseyLabel = new Dictionary<Player, Label>();
 
-            for (int i = 0; i < team1Icons.Length && i < team1Players.Count; i++)
+            for (int i = 0; i < 6; i++)
             {
-                playerToIcon[team1Players[i]] = team1Icons[i];
-                playerToJerseyLabel[team1Players[i]] = team1Labels[i];
-                team1Labels[i].Content = team1Players[i].JerseyNumber;
-            }
+                if (team1Zones[i] != null)
+                {
+                    team1Labels[i].Content = team1Zones[i].JerseyNumber;
+                    playerToIcon[team1Zones[i]] = team1Icons[i];
+                    playerToJerseyLabel[team1Zones[i]] = team1Labels[i];
+                }
 
-            for (int i = 0; i < team2Icons.Length && i < team2Players.Count; i++)
-            {
-                playerToIcon[team2Players[i]] = team2Icons[i];
-                playerToJerseyLabel[team2Players[i]] = team2Labels[i];
-                team2Labels[i].Content = team2Players[i].JerseyNumber;
+                if (team2Zones[i] != null)
+                {
+                    team2Labels[i].Content = team2Zones[i].JerseyNumber;
+                    playerToIcon[team2Zones[i]] = team2Icons[i];
+                    playerToJerseyLabel[team2Zones[i]] = team2Labels[i];
+                }
             }
+        }
+
+        // Shifts every player forward one zone, wrapping the last into the first.
+        // Confirmed this matches correct volleyball rotation for your specific icon layout.
+        private void RotateTeam(List<Player> zones)
+        {
+            var last = zones[0];
+            for (int i = 0; i < 5; i++)
+            {
+                zones[i] = zones[i + 1];
+            }
+            zones[5] = last;
+        }
+
+        private void UpdateBallVisibility()
+        {
+            BallTopHalf.Visibility = servingTeam == 1 ? Visibility.Visible : Visibility.Collapsed;
+            BallBottomHalf.Visibility = servingTeam == 2 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void UpdateSwapServeButtonAvailability()
+        {
+            // Only allow changing who serves before any point has been played this set
+            SwapServeButton.Visibility = (team1Score == 0 && team2Score == 0) ? Visibility.Visible : Visibility.Hidden;
+        }
+
+        private void SwapServeButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (team1Score != 0 || team2Score != 0) return; 
+
+            servingTeam = servingTeam == 1 ? 2 : 1;
+            UpdateBallVisibility();
         }
 
         private void PlayerButton_Click(object sender, RoutedEventArgs e)
@@ -161,21 +221,61 @@ namespace Volleyball_Tracker
         private int team2Score = 0;
         private int team1Sets = 0;
         private int team2Sets = 0;
-        private Stack<int> scoreHistory = new Stack<int>();
+
+        private class PointRecord
+        {
+            public int ScoringTeam;
+            public int PreviousServingTeam;
+            public List<Player> RotationSnapshot; // null if no rotation happened this point
+            public bool SnapshotIsTeam1;
+        }
+
+        private Stack<PointRecord> scoreHistory = new Stack<PointRecord>();
 
         private void Team1AddPoint_Click(object sender, RoutedEventArgs e)
         {
+            var record = new PointRecord { ScoringTeam = 1, PreviousServingTeam = servingTeam };
+
+            if (servingTeam != 1)
+            {
+                // Side-out: Team 1 just won the serve back, so they rotate before this point counts
+                record.RotationSnapshot = new List<Player>(team1Zones);
+                record.SnapshotIsTeam1 = true;
+
+                RotateTeam(team1Zones);
+                servingTeam = 1;
+                RefreshIconDisplay();
+                UpdateBallVisibility();
+            }
+
             team1Score++;
-            scoreHistory.Push(1);
+            scoreHistory.Push(record);
             T1ScoreText.Text = team1Score.ToString();
+
+            UpdateSwapServeButtonAvailability();
             CheckForSetWin();
         }
 
         private void Team2AddPoint_Click(object sender, RoutedEventArgs e)
         {
+            var record = new PointRecord { ScoringTeam = 2, PreviousServingTeam = servingTeam };
+
+            if (servingTeam != 2)
+            {
+                record.RotationSnapshot = new List<Player>(team2Zones);
+                record.SnapshotIsTeam1 = false;
+
+                RotateTeam(team2Zones);
+                servingTeam = 2;
+                RefreshIconDisplay();
+                UpdateBallVisibility();
+            }
+
             team2Score++;
-            scoreHistory.Push(2);
+            scoreHistory.Push(record);
             T2ScoreText.Text = team2Score.ToString();
+
+            UpdateSwapServeButtonAvailability();
             CheckForSetWin();
         }
 
@@ -183,9 +283,9 @@ namespace Volleyball_Tracker
         {
             if (scoreHistory.Count == 0) return;
 
-            int lastScoringTeam = scoreHistory.Pop();
+            var record = scoreHistory.Pop();
 
-            if (lastScoringTeam == 1)
+            if (record.ScoringTeam == 1)
             {
                 team1Score--;
                 T1ScoreText.Text = team1Score.ToString();
@@ -195,6 +295,22 @@ namespace Volleyball_Tracker
                 team2Score--;
                 T2ScoreText.Text = team2Score.ToString();
             }
+
+            // Restore who was serving, and undo the rotation if one happened on this point
+            servingTeam = record.PreviousServingTeam;
+
+            if (record.RotationSnapshot != null)
+            {
+                if (record.SnapshotIsTeam1)
+                    team1Zones = record.RotationSnapshot;
+                else
+                    team2Zones = record.RotationSnapshot;
+
+                RefreshIconDisplay();
+            }
+
+            UpdateBallVisibility();
+            UpdateSwapServeButtonAvailability();
         }
 
         private void CheckForSetWin()
@@ -244,6 +360,11 @@ namespace Volleyball_Tracker
             T1ScoreText.Text = "0";
             T2ScoreText.Text = "0";
             scoreHistory.Clear();
+
+            UpdateSwapServeButtonAvailability();
+            // Note: no side-swap or rotation reset here yet — zones/serve carry over
+            // exactly as they were at the end of the previous set. Revisit once
+            // side-swap is added.
         }
 
         private void ResetPoints_Click(object sender, RoutedEventArgs e)
@@ -266,6 +387,8 @@ namespace Volleyball_Tracker
             T2ScoreText.Text = "0";
             T1SetsText.Text = "Sets: 0";
             T2SetsText.Text = "Sets: 0";
+
+            UpdateSwapServeButtonAvailability();
         }
 
         public enum MatchFormat { BestOfThree, BestOfFive }

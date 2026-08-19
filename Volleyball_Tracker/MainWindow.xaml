@@ -207,6 +207,10 @@
 
             <!-- Court -->
             <Grid Grid.Column="1" Grid.Row="1" Grid.RowSpan="2" Background="#0586C7">
+                <Button x:Name="SwapServeButton" Content="🏐↔" Width="34" Height="34" FontSize="14"
+                    HorizontalAlignment="Right" VerticalAlignment="Top"
+                    Background="#2E333A" Foreground="White" BorderThickness="0"
+                    Margin="0,10,10,0" Click="SwapServeButton_Click" ToolTip="Swap who serves first (before any points played)"/>
                 <Viewbox Stretch="Uniform">
                     <Grid Name="OuterCourt" Width="300" Height="600" Background="#0586C7">
                         
