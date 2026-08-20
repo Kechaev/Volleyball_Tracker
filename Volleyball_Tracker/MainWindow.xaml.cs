@@ -32,12 +32,13 @@ namespace Volleyball_Tracker
 
         private void LoadPlayers()
         {
-            string team1CsvPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Files", "Players.csv");
+            string team1CsvPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Files", "Team1Players.csv");
             team1Players = CSVPlayerLoader.LoadPlayers(team1CsvPath);
             Team1RosterControl.ItemsSource = team1Players;
 
             // Team 2 has no CSV yet
-            team2Players = new List<Player>();
+            string team2CsvPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Files", "Team2Players.csv");
+            team2Players = CSVPlayerLoader.LoadPlayers(team2CsvPath);
             Team2RosterControl.ItemsSource = team2Players;
         }
 
@@ -98,8 +99,8 @@ namespace Volleyball_Tracker
 
         private void UpdateBallVisibility()
         {
-            BallTopHalf.Visibility = servingTeam == 1 ? Visibility.Visible : Visibility.Collapsed;
-            BallBottomHalf.Visibility = servingTeam == 2 ? Visibility.Visible : Visibility.Collapsed;
+            BallTopHalf.Visibility = servingTeam == 1 ? Visibility.Visible : Visibility.Hidden;
+            BallBottomHalf.Visibility = servingTeam == 2 ? Visibility.Visible : Visibility.Hidden;
         }
 
         private void UpdateSwapServeButtonAvailability()

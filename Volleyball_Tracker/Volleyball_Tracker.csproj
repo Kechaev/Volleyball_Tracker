@@ -268,11 +268,15 @@
     <None Remove="Files\flags\za.png" />
     <None Remove="Files\flags\zm.png" />
     <None Remove="Files\flags\zw.png" />
-    <None Remove="Files\Players.csv" />
+    <None Remove="Files\Team1Players.csv" />
+    <None Remove="Files\Team2Players.csv" />
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Files\Players.csv">
+    <Content Include="Files\Team2Players.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Files\Team1Players.csv">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
