@@ -221,17 +221,7 @@ namespace Volleyball_Tracker
         {
             public int ScoringTeam;
             public int PreviousServingTeam;
-            public List<Player> RotationSnapshot; // null if no rotation happened this point
-            public bool SnapshotIsTeam1;
-        }
-
-        private Stack<PointRecord> scoreHistory = new Stack<PointRecord>();
-
-        private class PointRecord
-        {
-            public int ScoringTeam;
-            public int PreviousServingTeam;
-            public List<Player> RotationSnapshot; // null if no rotation happened this point
+            public List<Player> RotationSnapshot;
             public bool SnapshotIsTeam1;
         }
 

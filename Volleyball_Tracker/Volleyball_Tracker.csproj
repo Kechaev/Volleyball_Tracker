@@ -9,10 +9,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Files\faceshot\alexnikolov.png" />
     <None Remove="Files\faceshot\daynyushalinauskas.png" />
+    <None Remove="Files\faceshot\dmitrylyzik.png" />
+    <None Remove="Files\faceshot\earvinngapeth.png" />
     <None Remove="Files\faceshot\ivankechaev.png" />
     <None Remove="Files\faceshot\jamieward.png" />
+    <None Remove="Files\faceshot\jeniagrebennikov.png" />
+    <None Remove="Files\faceshot\jesuschrist.png" />
     <None Remove="Files\faceshot\ryanwong.png" />
+    <None Remove="Files\faceshot\simeonnikolov.png" />
     <None Remove="Files\faceshot\tomfrood.png" />
     <None Remove="Files\flags\ad.png" />
     <None Remove="Files\flags\ae.png" />
@@ -270,6 +276,7 @@
     <None Remove="Files\flags\zw.png" />
     <None Remove="Files\Team1Players.csv" />
     <None Remove="Files\Team2Players.csv" />
+    <None Remove="Files\volleyballWhiteBlue.png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -282,10 +289,16 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Files\faceshot\alexnikolov.png" />
     <Resource Include="Files\faceshot\daynyushalinauskas.png" />
+    <Resource Include="Files\faceshot\dmitrylyzik.png" />
+    <Resource Include="Files\faceshot\earvinngapeth.png" />
     <Resource Include="Files\faceshot\ivankechaev.png" />
     <Resource Include="Files\faceshot\jamieward.png" />
+    <Resource Include="Files\faceshot\jeniagrebennikov.png" />
+    <Resource Include="Files\faceshot\jesuschrist.png" />
     <Resource Include="Files\faceshot\ryanwong.png" />
+    <Resource Include="Files\faceshot\simeonnikolov.png" />
     <Resource Include="Files\faceshot\tomfrood.png" />
     <Resource Include="Files\flags\ad.png" />
     <Resource Include="Files\flags\ae.png" />
@@ -541,6 +554,7 @@
     <Resource Include="Files\flags\za.png" />
     <Resource Include="Files\flags\zm.png" />
     <Resource Include="Files\flags\zw.png" />
+    <Resource Include="Files\volleyballWhiteBlue.png" />
   </ItemGroup>
 
 </Project>
