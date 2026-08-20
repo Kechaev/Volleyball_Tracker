@@ -227,6 +227,16 @@ namespace Volleyball_Tracker
 
         private Stack<PointRecord> scoreHistory = new Stack<PointRecord>();
 
+        private class PointRecord
+        {
+            public int ScoringTeam;
+            public int PreviousServingTeam;
+            public List<Player> RotationSnapshot; // null if no rotation happened this point
+            public bool SnapshotIsTeam1;
+        }
+
+        private Stack<PointRecord> scoreHistory = new Stack<PointRecord>();
+
         private void Team1AddPoint_Click(object sender, RoutedEventArgs e)
         {
             var record = new PointRecord { ScoringTeam = 1, PreviousServingTeam = servingTeam };
