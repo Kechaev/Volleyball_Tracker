@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+	<Resource Include="Images\**\*.png" />
+	<Resource Include="Images\**\*.jpg" />
+	<Resource Include="Images\**\*.jpeg" />
+	<Resource Include="Images\**\*.gif" />
     <None Remove="Files\faceshot\alexnikolov.png" />
     <None Remove="Files\faceshot\daynyushalinauskas.png" />
     <None Remove="Files\faceshot\dmitrylyzik.png" />
