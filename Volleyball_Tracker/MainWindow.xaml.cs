@@ -101,6 +101,13 @@ namespace Volleyball_Tracker
         {
             BallTopHalf.Visibility = servingTeam == 1 ? Visibility.Visible : Visibility.Hidden;
             BallBottomHalf.Visibility = servingTeam == 2 ? Visibility.Visible : Visibility.Hidden;
+            UpdateServeIndicator();
+        }
+
+        private void UpdateServeIndicator()
+        {
+            ServeIndicatorLeft.Visibility = servingTeam == 1 ? Visibility.Visible : Visibility.Collapsed;
+            ServeIndicatorRight.Visibility = servingTeam == 2 ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void UpdateSwapServeButtonAvailability()
@@ -324,6 +331,7 @@ namespace Volleyball_Tracker
                 T1SetsText.Text = $"Sets: {team1Sets}";
                 StartNewSet();
                 CheckForMatchWin();
+                return;
             }
             else if (team2ReachedTarget)
             {
@@ -331,6 +339,36 @@ namespace Volleyball_Tracker
                 T2SetsText.Text = $"Sets: {team2Sets}";
                 StartNewSet();
                 CheckForMatchWin();
+                return;
+            }
+
+            bool team1OnSetPoint = pointCapEnabled ? team1Score == PointCap - 1 || 
+            (team1Score >= CurrentSetTarget - 1 && team1Score - team2Score >= 1) : 
+            team1Score >= CurrentSetTarget - 1 && team1Score - team2Score >= 1;
+
+            bool team2OnSetPoint = pointCapEnabled ? team2Score == PointCap - 1 ||
+            (team2Score >= CurrentSetTarget - 1 && team2Score - team1Score >= 1) :
+            team2Score >= CurrentSetTarget - 1 && team2Score - team1Score >= 1;
+
+            bool team1OnMatchPoint = team1Sets == SetsNeededToWin - 1 && team1OnSetPoint;
+
+            bool team2OnMatchPoint = team2Sets == SetsNeededToWin - 1 && team2OnSetPoint;
+
+            if (team1OnMatchPoint)
+            {
+                Team1Status.Text = "Match Point";
+            }
+            else if (team2OnMatchPoint)
+            {
+                Team2Status.Text = "Match Point";
+            }
+            else if (team1OnSetPoint)
+            {
+                Team1Status.Text = "Set Point";
+            }
+            else if (team2OnSetPoint)
+            {
+                Team2Status.Text = "Set Point";
             }
         }
 
@@ -352,6 +390,8 @@ namespace Volleyball_Tracker
             team2Score = 0;
             T1ScoreText.Text = "0";
             T2ScoreText.Text = "0";
+            Team1Status.Text = "";
+            Team2Status.Text = "";
             scoreHistory.Clear();
 
             UpdateSwapServeButtonAvailability();

@@ -41,7 +41,6 @@
             </MenuItem>
         </Menu>
 
-        <!-- Everything you already had, unchanged, now inside the second row -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="300"/>
@@ -49,7 +48,7 @@
                 <ColumnDefinition Width="300"/>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
-                <RowDefinition Height="100"/>
+                <RowDefinition Height="150"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
@@ -59,7 +58,6 @@
             <Rectangle Grid.Column="0" Grid.Row="1" Grid.RowSpan="2" Width="5" HorizontalAlignment="Right" Fill="Black"/>
             <Rectangle Grid.Column="2" Grid.Row="1" Grid.RowSpan="2" Width="5" HorizontalAlignment="Left" Fill="Black"/>
 
-            <!-- Scoreboard -->
             <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Background="#1B1F23">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="50"/>
@@ -68,46 +66,67 @@
                 </Grid.ColumnDefinitions>
 
                 <Button x:Name="ResetButton" Grid.Column="0" Content="×" Width="40" Height="40" FontSize="16"
-                        Background="#3A2020" Foreground="#E08080" BorderThickness="0"
-                        HorizontalAlignment="Center" VerticalAlignment="Center"
-                        Click="ResetPoints_Click" ToolTip="Reset match"/>
+                Background="#3A2020" Foreground="#E08080" BorderThickness="0"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                Click="ResetPoints_Click" ToolTip="Reset match"/>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <!-- Scoreboard -->
+                <Grid Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition Width="40"/>
+                        <ColumnDefinition Width="100"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                    <TextBlock Text="TEAM 1" Foreground="White" FontSize="13" FontWeight="Bold"
-                                VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <Border Background="#2E333A" CornerRadius="4" Padding="6,2" Margin="0,0,16,0">
-                        <TextBlock x:Name="T1SetsText" Text="Sets: 0" Foreground="#CCCCCC" FontSize="11" FontWeight="Bold"/>
-                    </Border>
-                    <Button x:Name="T1AddPointButton" Content="+1" Width="40" Height="40" FontSize="15" FontWeight="Bold"
-                            Background="#2E333A" Foreground="White" BorderThickness="0"
-                            Margin="0,0,18,0" Click="Team1AddPoint_Click"/>
+                    <!-- Team names -->
+                    <StackPanel Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center" Margin="0,0,0,4">
+                        <TextBlock Text="TEAM 1" Foreground="White" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="Team1Status" Text="" Foreground="#FFA500" FontSize="10" FontWeight="Bold"
+                        HorizontalAlignment="Center" Visibility="Visible"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="3" HorizontalAlignment="Center" Margin="0,0,0,4">
+                        <TextBlock Text="TEAM 2" Foreground="White" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="Team2Status" Text="" Foreground="#FFA500" FontSize="10" FontWeight="Bold"
+                        HorizontalAlignment="Center" Visibility="Visible"/>
+                    </StackPanel>
 
-                    <Border Width="60" Background="Transparent">
-                        <TextBlock x:Name="T1ScoreText" Text="0" Foreground="White" FontSize="44" FontWeight="Bold"
-                                    HorizontalAlignment="Center" TextAlignment="Center"/>
-                    </Border>
-                    <TextBlock Text="-" Foreground="#888888" FontSize="32" FontWeight="Bold"
-                                VerticalAlignment="Center" Margin="4,0"/>
-                    <Border Width="60" Background="Transparent">
-                        <TextBlock x:Name="T2ScoreText" Text="0" Foreground="White" FontSize="44" FontWeight="Bold"
-                                    HorizontalAlignment="Center" TextAlignment="Center"/>
-                    </Border>
+                    <!-- Scores -->
+                    <Button x:Name="T1AddPointButton" Grid.Row="1" Grid.Column="0" Content="+1" Width="36" Height="36" FontSize="14" FontWeight="Bold"
+                    Background="#2E333A" Foreground="White" BorderThickness="0"
+                    Margin="0,0,10,0" Click="Team1AddPoint_Click"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="T1ScoreText" Text="0" Foreground="#FFA500" FontSize="48" FontWeight="Bold"
+                    HorizontalAlignment="Center" TextAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Grid.Column="2" Text="-" Foreground="#555555" FontSize="28" FontWeight="Bold"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Grid.Column="3" x:Name="T2ScoreText" Text="0" Foreground="#FFA500" FontSize="48" FontWeight="Bold"
+                    HorizontalAlignment="Center" TextAlignment="Center"/>
+                    <Button x:Name="T2AddPointButton" Grid.Row="1" Grid.Column="4" Content="+1" Width="36" Height="36" FontSize="14" FontWeight="Bold"
+                    Background="#2E333A" Foreground="White" BorderThickness="0"
+                    Margin="10,0,0,0" Click="Team2AddPoint_Click"/>
 
-                    <Button x:Name="T2AddPointButton" Content="+1" Width="40" Height="40" FontSize="15" FontWeight="Bold"
-                            Background="#2E333A" Foreground="White" BorderThickness="0"
-                            Margin="18,0,16,0" Click="Team2AddPoint_Click"/>
-                    <Border Background="#2E333A" CornerRadius="4" Padding="6,2" Margin="0,0,10,0">
-                        <TextBlock x:Name="T2SetsText" Text="Sets: 0" Foreground="#CCCCCC" FontSize="11" FontWeight="Bold"/>
-                    </Border>
-                    <TextBlock Text="TEAM 2" Foreground="White" FontSize="13" FontWeight="Bold"
-                                VerticalAlignment="Center"/>
-                </StackPanel>
+                    <!-- Sets -->
+                    <TextBlock x:Name="T1SetsText" Grid.Row="2" Grid.Column="1" Text="SETS: 0" Foreground="White" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="T2SetsText" Grid.Row="2" Grid.Column="3" Text="SETS: 0" Foreground="White" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center"/>
+
+                    <!-- Serve indicator -->
+                    <TextBlock x:Name="ServeIndicatorRight" Grid.Row="3" Grid.Column="2" Text="►" Foreground="#E04040" FontSize="16" FontWeight="Bold"
+                    HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,4,0" Visibility="Collapsed"/>
+                    <TextBlock x:Name="ServeIndicatorLeft" Grid.Row="3" Grid.Column="2" Text="◄" Foreground="#E04040" FontSize="16" FontWeight="Bold"
+                    HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,8,0,0" Visibility="Collapsed"/>
+                </Grid>
 
                 <Button x:Name="UndoButton" Grid.Column="2" Content="⟲" Width="40" Height="40" FontSize="16"
-                        Background="#2E333A" Foreground="White" BorderThickness="0"
-                        HorizontalAlignment="Center" VerticalAlignment="Center"
-                        Click="UndoLastPoint_Click" ToolTip="Undo last point"/>
+            Background="#2E333A" Foreground="White" BorderThickness="0"
+            HorizontalAlignment="Center" VerticalAlignment="Center"
+            Click="UndoLastPoint_Click" ToolTip="Undo last point"/>
             </Grid>
 
             <!-- Team 1 roster -->
