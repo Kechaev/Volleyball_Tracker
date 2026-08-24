@@ -53,6 +53,11 @@ namespace Volleyball_Tracker
             for (int i = 0; i < 6 && i < team2Players.Count; i++)
                 team2Zones[i] = team2Players[i];
 
+            FindLiberos();
+
+            ApplyInitialLiberoSubstitution(team1Zones, ref team1BenchedMiddle, team1LiberoPlayer);
+            ApplyInitialLiberoSubstitution(team2Zones, ref team2BenchedMiddle, team2LiberoPlayer);
+
             RefreshIconDisplay();
             UpdateBallVisibility();
             UpdateSwapServeButtonAvailability();
@@ -62,7 +67,6 @@ namespace Volleyball_Tracker
         {
             var team1Icons = new[] { T1Icon1, T1Icon2, T1Icon3, T1Icon4, T1Icon5, T1Icon6 };
             var team1Labels = new[] { T1Icon1Label, T1Icon2Label, T1Icon3Label, T1Icon4Label, T1Icon5Label, T1Icon6Label };
-
             var team2Icons = new[] { T2Icon1, T2Icon2, T2Icon3, T2Icon4, T2Icon5, T2Icon6 };
             var team2Labels = new[] { T2Icon1Label, T2Icon2Label, T2Icon3Label, T2Icon4Label, T2Icon5Label, T2Icon6Label };
 
@@ -71,6 +75,7 @@ namespace Volleyball_Tracker
 
             for (int i = 0; i < 6; i++)
             {
+                team1Icons[i].Background = GetPositionBrush(team1Zones[i]);
                 if (team1Zones[i] != null)
                 {
                     team1Labels[i].Content = team1Zones[i].JerseyNumber;
@@ -78,11 +83,80 @@ namespace Volleyball_Tracker
                     playerToJerseyLabel[team1Zones[i]] = team1Labels[i];
                 }
 
+                team2Icons[i].Background = GetPositionBrush(team2Zones[i]);
                 if (team2Zones[i] != null)
                 {
                     team2Labels[i].Content = team2Zones[i].JerseyNumber;
                     playerToIcon[team2Zones[i]] = team2Icons[i];
                     playerToJerseyLabel[team2Zones[i]] = team2Labels[i];
+                }
+            }
+        }
+
+        private Player team1BenchedMiddle;
+        private Player team2BenchedMiddle;
+
+        private Player team1LiberoPlayer;
+        private Player team2LiberoPlayer;
+
+        private void FindLiberos()
+        {
+            team1LiberoPlayer = team1Players.Find(p => p.Position != null && p.Position.Equals("Libero", StringComparison.OrdinalIgnoreCase));
+            team2LiberoPlayer = team2Players.Find(p => p.Position != null && p.Position.Equals("Libero", StringComparison.OrdinalIgnoreCase));
+        }
+
+        private void CheckLiberoSubstitution(List<Player> zones, ref Player benchedMiddle, Player liberoPlayer)
+        {
+            if (liberoPlayer == null) return;
+
+            if (benchedMiddle == null && zones[5] != null &&
+                zones[5].Position != null && zones[5].Position.Equals("Middle", StringComparison.OrdinalIgnoreCase))
+            {
+                benchedMiddle = zones[5];
+                zones[5] = liberoPlayer;
+            }
+            else if (benchedMiddle != null && zones[3] == liberoPlayer)
+            {
+                zones[3] = benchedMiddle;
+                benchedMiddle = null;
+            }
+        }
+
+        private void CheckLiberoEntryOnLoseServe(List<Player> zones, ref Player benchedMiddle, Player liberoPlayer)
+        {
+            if (liberoPlayer == null || benchedMiddle != null) return; // already benched
+
+            if (zones[0] != null && zones[0].Position != null &&
+                zones[0].Position.Equals("Middle", StringComparison.OrdinalIgnoreCase))
+            {
+                benchedMiddle = zones[0];
+                zones[0] = liberoPlayer;
+            }
+        }
+
+        private void CheckLiberoExitOnRotate(List<Player> zones, ref Player benchedMiddle, Player liberoPlayer)
+        {
+            if (benchedMiddle != null && zones[3] == liberoPlayer)
+            {
+                zones[3] = benchedMiddle;
+                benchedMiddle = null;
+            }
+        }
+
+        private void ApplyInitialLiberoSubstitution(List<Player> zones, ref Player benchedMiddle, Player liberoPlayer)
+        {
+            if (liberoPlayer == null) return;
+
+            int[] backRowIndices = { 0, 4, 5 };
+
+            foreach (int i in backRowIndices)
+            {
+                if (zones[i] != null && zones[i].Position != null &&
+                    zones[i].Position.Equals("Middle", StringComparison.OrdinalIgnoreCase))
+                {
+                    benchedMiddle = zones[i];
+                    zones[i] = liberoPlayer;
+                    return; 
                 }
             }
         }
@@ -228,8 +302,11 @@ namespace Volleyball_Tracker
         {
             public int ScoringTeam;
             public int PreviousServingTeam;
-            public List<Player> RotationSnapshot;
-            public bool SnapshotIsTeam1;
+            public bool SideOutOccurred;
+            public List<Player> Team1ZonesSnapshot;
+            public List<Player> Team2ZonesSnapshot;
+            public Player Team1BenchedMiddleSnapshot;
+            public Player Team2BenchedMiddleSnapshot;
         }
 
         private Stack<PointRecord> scoreHistory = new Stack<PointRecord>();
@@ -240,10 +317,18 @@ namespace Volleyball_Tracker
 
             if (servingTeam != 1)
             {
-                record.RotationSnapshot = new List<Player>(team1Zones);
-                record.SnapshotIsTeam1 = true;
+                // Side-out: Team 2 just lost their serve, Team 1 gains it and rotates
+                record.SideOutOccurred = true;
+                record.Team1ZonesSnapshot = new List<Player>(team1Zones);
+                record.Team2ZonesSnapshot = new List<Player>(team2Zones);
+                record.Team1BenchedMiddleSnapshot = team1BenchedMiddle;
+                record.Team2BenchedMiddleSnapshot = team2BenchedMiddle;
+
+                CheckLiberoEntryOnLoseServe(team2Zones, ref team2BenchedMiddle, team2LiberoPlayer);
 
                 RotateTeam(team1Zones);
+                CheckLiberoExitOnRotate(team1Zones, ref team1BenchedMiddle, team1LiberoPlayer);
+
                 servingTeam = 1;
                 RefreshIconDisplay();
                 UpdateBallVisibility();
@@ -263,10 +348,17 @@ namespace Volleyball_Tracker
 
             if (servingTeam != 2)
             {
-                record.RotationSnapshot = new List<Player>(team2Zones);
-                record.SnapshotIsTeam1 = false;
+                record.SideOutOccurred = true;
+                record.Team1ZonesSnapshot = new List<Player>(team1Zones);
+                record.Team2ZonesSnapshot = new List<Player>(team2Zones);
+                record.Team1BenchedMiddleSnapshot = team1BenchedMiddle;
+                record.Team2BenchedMiddleSnapshot = team2BenchedMiddle;
+
+                CheckLiberoEntryOnLoseServe(team1Zones, ref team1BenchedMiddle, team1LiberoPlayer);
 
                 RotateTeam(team2Zones);
+                CheckLiberoExitOnRotate(team2Zones, ref team2BenchedMiddle, team2LiberoPlayer);
+
                 servingTeam = 2;
                 RefreshIconDisplay();
                 UpdateBallVisibility();
@@ -299,13 +391,12 @@ namespace Volleyball_Tracker
 
             servingTeam = record.PreviousServingTeam;
 
-            if (record.RotationSnapshot != null)
+            if (record.SideOutOccurred)
             {
-                if (record.SnapshotIsTeam1)
-                    team1Zones = record.RotationSnapshot;
-                else
-                    team2Zones = record.RotationSnapshot;
-
+                team1Zones = record.Team1ZonesSnapshot;
+                team2Zones = record.Team2ZonesSnapshot;
+                team1BenchedMiddle = record.Team1BenchedMiddleSnapshot;
+                team2BenchedMiddle = record.Team2BenchedMiddleSnapshot;
                 RefreshIconDisplay();
             }
 
@@ -457,6 +548,22 @@ namespace Volleyball_Tracker
         private void PointCapToggle_Click(object sender, RoutedEventArgs e)
         {
             pointCapEnabled = RallyPointCapMenuItem.IsChecked;
+        }
+
+        private static readonly Dictionary<string, Color> positionColors = new Dictionary<string, Color>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "Outside",  Color.FromRgb(0x6E, 0x8B, 0x5E) }, 
+            { "Middle",   Color.FromRgb(0xA6, 0x5A, 0x5A) }, 
+            { "Opposite", Color.FromRgb(0xC4, 0x8A, 0x4E) }, 
+            { "Setter",   Color.FromRgb(0xD2, 0xB4, 0x50) }, 
+            { "Libero",   Color.FromRgb(0x5C, 0x82, 0xA6) },
+        };
+
+        private Brush GetPositionBrush(Player player)
+        {
+            if (player != null && player.Position != null && positionColors.TryGetValue(player.Position, out var color))
+                return new SolidColorBrush(color);
+            return Brushes.White; // fallback
         }
     }
 }
