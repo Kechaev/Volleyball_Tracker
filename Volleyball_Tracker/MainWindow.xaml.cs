@@ -161,6 +161,26 @@ namespace Volleyball_Tracker
             }
         }
 
+        private void ResetZonesForNewSet()
+        {
+            team1Zones = new List<Player>(new Player[6]);
+            team2Zones = new List<Player>(new Player[6]);
+
+            for (int i = 0; i < 6 && i < team1Players.Count; i++)
+                team1Zones[i] = team1Players[i];
+
+            for (int i = 0; i < 6 && i < team2Players.Count; i++)
+                team2Zones[i] = team2Players[i];
+
+            team1BenchedMiddle = null;
+            team2BenchedMiddle = null;
+
+            ApplyInitialLiberoSubstitution(team1Zones, ref team1BenchedMiddle, team1LiberoPlayer);
+            ApplyInitialLiberoSubstitution(team2Zones, ref team2BenchedMiddle, team2LiberoPlayer);
+
+            RefreshIconDisplay();
+        }
+
         private void RotateTeam(List<Player> zones)
         {
             var last = zones[0];
@@ -169,6 +189,21 @@ namespace Volleyball_Tracker
                 zones[i] = zones[i + 1];
             }
             zones[5] = last;
+        }
+
+        private void PreRotateTeam(List<Player> zones, ref Player benchedMiddle, Player liberoPlayer)
+        {
+            // Bench middle in place for rotations
+            if (benchedMiddle != null)
+            {
+                int liberoIndex = zones.IndexOf(liberoPlayer);
+                if (liberoIndex >= 0) zones[liberoIndex] = benchedMiddle;
+                benchedMiddle = null;
+            }
+
+            RotateTeam(zones);
+
+            ApplyInitialLiberoSubstitution(zones, ref benchedMiddle, liberoPlayer);
         }
 
         private void UpdateBallVisibility()
@@ -186,8 +221,11 @@ namespace Volleyball_Tracker
 
         private void UpdateSwapServeButtonAvailability()
         {
-            // Only allow changing who serves before any point has been played this set
-            SwapServeButton.Visibility = (team1Score == 0 && team2Score == 0) ? Visibility.Visible : Visibility.Hidden;
+            bool setNotYetStarted = (team1Score == 0 && team2Score == 0);
+
+            SwapServeButton.Visibility = setNotYetStarted ? Visibility.Visible : Visibility.Hidden;
+            RotateTeam1.Visibility = setNotYetStarted ? Visibility.Visible : Visibility.Hidden;
+            RotateTeam2.Visibility = setNotYetStarted ? Visibility.Visible : Visibility.Hidden;
         }
 
         private void SwapServeButton_Click(object sender, RoutedEventArgs e)
@@ -485,6 +523,7 @@ namespace Volleyball_Tracker
             Team2Status.Text = "";
             scoreHistory.Clear();
 
+            ResetZonesForNewSet();
             UpdateSwapServeButtonAvailability();
         }
 
@@ -564,6 +603,22 @@ namespace Volleyball_Tracker
             if (player != null && player.Position != null && positionColors.TryGetValue(player.Position, out var color))
                 return new SolidColorBrush(color);
             return Brushes.White; // fallback
+        }
+
+        private void RotateTeam1_Click(object sender, RoutedEventArgs e)
+        {
+            if (team1Score != 0 || team2Score != 0) return;
+
+            PreRotateTeam(team1Zones, ref team1BenchedMiddle, team1LiberoPlayer);
+            RefreshIconDisplay();
+        }
+
+        private void RotateTeam2_Click(object sender, RoutedEventArgs e)
+        {
+            if (team1Score != 0 || team2Score != 0) return;
+
+            PreRotateTeam(team2Zones, ref team2BenchedMiddle, team2LiberoPlayer);
+            RefreshIconDisplay();
         }
     }
 }
