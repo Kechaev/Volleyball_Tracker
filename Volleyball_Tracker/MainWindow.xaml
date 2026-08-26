@@ -32,11 +32,11 @@
         <!-- Menu bar -->
         <Menu Grid.Row="0" Background="#1B1F23" Foreground="White" FontSize="13">
             <MenuItem Header="Match Format">
-                <MenuItem x:Name="BestOf3MenuItem" Header="Best of 3" IsCheckable="True" IsChecked="True" Click="BestOf3_Click"/>
-                <MenuItem x:Name="BestOf5MenuItem" Header="Best of 5" IsCheckable="True" Click="BestOf5_Click"/>
+                <MenuItem x:Name="BestOf3MenuItem" Header="Best of 3" IsCheckable="True" Click="BestOf3_Click"/>
+                <MenuItem x:Name="BestOf5MenuItem" Header="Best of 5" IsCheckable="True" IsChecked="True" Click="BestOf5_Click"/>
             </MenuItem>
-            <MenuItem Header="Deciding Set">
-                <MenuItem x:Name="DecidingSetTo15MenuItem" Header="Deciding set to 15" IsCheckable="True" IsChecked="True" Click="DecidingSetToggle_Click"/>
+            <MenuItem Header="Final Set">
+                <MenuItem x:Name="DecidingSetTo15MenuItem" Header="Final set to 15" IsCheckable="True" IsChecked="True" Click="DecidingSetToggle_Click"/>
                 <MenuItem x:Name="RallyPointCapMenuItem" Header="Cap score at 30 (no endless deuce)" IsCheckable="True" Click="PointCapToggle_Click"/>
             </MenuItem>
         </Menu>

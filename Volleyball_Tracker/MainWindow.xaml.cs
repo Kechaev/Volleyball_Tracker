@@ -499,6 +499,11 @@ namespace Volleyball_Tracker
             {
                 Team2Status.Text = "Set Point";
             }
+            else if (team1Score == team2Score)
+            {
+                Team1Status.Text = "";
+                Team2Status.Text = "";
+            }
         }
 
         private void CheckForMatchWin()
@@ -553,7 +558,7 @@ namespace Volleyball_Tracker
 
         public enum MatchFormat { BestOfThree, BestOfFive }
 
-        private MatchFormat matchFormat = MatchFormat.BestOfThree;
+        private MatchFormat matchFormat = MatchFormat.BestOfFive;
         private bool decidingSetTo15 = true;
         private bool pointCapEnabled = false;
         private const int PointCap = 30;
