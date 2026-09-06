@@ -1,5 +1,8 @@
-﻿using System;
+﻿using Microsoft.Win32;
+using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -378,6 +381,8 @@ namespace Volleyball_Tracker
 
             UpdateSwapServeButtonAvailability();
             CheckForSetWin();
+
+            currentSetLog.Add(new PointLogEntry { ScoringTeam = 1, Team1Score = team1Score, Team2Score = team2Score });
         }
 
         private void Team2AddPoint_Click(object sender, RoutedEventArgs e)
@@ -408,6 +413,8 @@ namespace Volleyball_Tracker
 
             UpdateSwapServeButtonAvailability();
             CheckForSetWin();
+
+            currentSetLog.Add(new PointLogEntry { ScoringTeam = 2, Team1Score = team1Score, Team2Score = team2Score });
         }
 
         private void UndoLastPoint_Click(object sender, RoutedEventArgs e)
@@ -440,6 +447,9 @@ namespace Volleyball_Tracker
 
             UpdateBallVisibility();
             UpdateSwapServeButtonAvailability();
+
+            if (currentSetLog.Count > 0)
+                currentSetLog.RemoveAt(currentSetLog.Count - 1);
         }
 
         private void CheckForSetWin()
@@ -458,6 +468,9 @@ namespace Volleyball_Tracker
             {
                 team1Sets++;
                 T1SetsText.Text = $"Sets: {team1Sets}";
+                finalSetScores.Add($"{team1Score}-{team2Score}");
+                completedSetLogs.Add(currentSetLog);
+                currentSetLog = new List<PointLogEntry>();
                 StartNewSet();
                 CheckForMatchWin();
                 return;
@@ -466,6 +479,9 @@ namespace Volleyball_Tracker
             {
                 team2Sets++;
                 T2SetsText.Text = $"Sets: {team2Sets}";
+                finalSetScores.Add($"{team1Score}-{team2Score}");
+                completedSetLogs.Add(currentSetLog);
+                currentSetLog = new List<PointLogEntry>();
                 StartNewSet();
                 CheckForMatchWin();
                 return;
@@ -508,14 +524,67 @@ namespace Volleyball_Tracker
 
         private void CheckForMatchWin()
         {
+            bool isWon = false;
+            
             if (team1Sets == SetsNeededToWin)
             {
                 MessageBox.Show("Team 1 wins the match!", "Match Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+                isWon = true;
             }
             else if (team2Sets == SetsNeededToWin)
             {
                 MessageBox.Show("Team 2 wins the match!", "Match Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+                isWon = true;
             }
+
+            if (isWon)
+            {
+                var dialog = new SaveFileDialog
+                {
+                    Filter = "Text files (*.txt)|*.txt|CSV files (*.csv)|*.csv",
+                    FileName = $"VolleyballMatch_{DateTime.Now:yyyy-MM-dd_HHmm}.txt"
+                };
+
+                if (dialog.ShowDialog() == true)
+                {
+                    try
+                    {
+                        ExportMatchLog(dialog.FileName);
+                        MessageBox.Show("Match saved.", "Saved", MessageBoxButton.OK, MessageBoxImage.Information);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Failed to save match: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                }
+            }
+        }
+
+        private void ExportMatchLog(string filePath)
+        {
+            var sb = new StringBuilder();
+
+            sb.AppendLine($"Team A: Team 1");  
+            sb.AppendLine($"Team A: Team 2");
+
+            for (int i = 0; i < completedSetLogs.Count; i++)
+            {
+                sb.AppendLine($"Set {i + 1}:");
+                sb.AppendLine("A | B | Score");
+
+                foreach (var point in completedSetLogs[i])
+                {
+                    string a = point.ScoringTeam == 1 ? "x" : " ";
+                    string b = point.ScoringTeam == 2 ? "x" : " ";
+                    sb.AppendLine($"{a} | {b} | {point.Team1Score}-{point.Team2Score}");
+                }
+            }
+
+            sb.AppendLine("Final Score:");
+            sb.AppendLine($"Team 1 {team1Sets}:{team2Sets} Team 2");
+            sb.AppendLine(string.Join(" ", finalSetScores));
+
+            File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8);
         }
 
         private void StartNewSet()
@@ -771,5 +840,19 @@ namespace Volleyball_Tracker
             pendingSubPlayer = null;
             pendingSubButton = null;
         }
+
+        // Logging points
+        private class PointLogEntry
+        {
+            public int ScoringTeam;  
+            public int Team1Score;
+            public int Team2Score;
+        }
+
+        private List<PointLogEntry> currentSetLog = new List<PointLogEntry>();
+        private List<List<PointLogEntry>> completedSetLogs = new List<List<PointLogEntry>>();
+
+        // Final score per set (25-20)
+        private List<string> finalSetScores = new List<string>();
     }
 }
