@@ -625,5 +625,151 @@ namespace Volleyball_Tracker
             PreRotateTeam(team2Zones, ref team2BenchedMiddle, team2LiberoPlayer);
             RefreshIconDisplay();
         }
+
+        // Substitution state
+        private Player pendingSubPlayer;
+        private Button pendingSubButton;
+        private Dictionary<Player, Button> playerToRosterButton = new Dictionary<Player, Button>();
+
+        private void RosterButton_Loaded(object sender, RoutedEventArgs e)
+        {
+            var button = (Button)sender;
+            if (button.DataContext is Player player)
+            {
+                playerToRosterButton[player] = button;
+                UpdateOneRosterIndicator(player, button);
+            }
+        }
+
+        private void UpdateOneRosterIndicator(Player player, Button button)
+        {
+            bool onCourt = team1Zones.Contains(player) || team2Zones.Contains(player);
+            button.BorderBrush = onCourt ? new SolidColorBrush(Color.FromRgb(0x4C, 0xAF, 0x50)) : Brushes.Transparent;
+            button.BorderThickness = onCourt ? new Thickness(3) : new Thickness(0);
+        }
+
+        private void UpdateRosterCourtIndicators()
+        {
+            foreach (var kvp in playerToRosterButton)
+                UpdateOneRosterIndicator(kvp.Key, kvp.Value);
+        }
+
+        private void SubButtonTeam1_Click(object sender, RoutedEventArgs e)
+        {
+            var subButton = (Button)sender;
+            var player = subButton.DataContext as Player;
+            if (player == null) return;
+
+            if (pendingSubPlayer == null)
+            {
+                pendingSubPlayer = player;
+                pendingSubButton = subButton;
+                subButton.Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xA5, 0x00));
+                subButton.Foreground = Brushes.Black;
+                subButton.Content = "CANCEL";
+                return;
+            }
+
+            // Cancel
+            if (pendingSubPlayer == player)
+            {
+                ResetPendingSub();
+                return;
+            }
+
+            bool pendingIsTeam1 = team1Players.Contains(pendingSubPlayer);
+            bool clickedIsTeam1 = team1Players.Contains(player);
+
+            if (pendingIsTeam1 != clickedIsTeam1)
+            {
+                MessageBox.Show("Substitutions must be between two players on the same team.",
+                    "Invalid Substitution", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ResetPendingSub();
+                return;
+            }
+
+            var zones = pendingIsTeam1 ? team1Zones : team2Zones;
+            int idxA = zones.IndexOf(pendingSubPlayer);
+            int idxB = zones.IndexOf(player);
+
+            if (idxA == -1 && idxB == -1)
+            {
+                MessageBox.Show("At least one of the two selected players must currently be on court.",
+                    "Invalid Substitution", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ResetPendingSub();
+                return;
+            }
+
+            if (idxA >= 0) zones[idxA] = player;
+            if (idxB >= 0) zones[idxB] = pendingSubPlayer;
+
+            RefreshIconDisplay();
+            ResetPendingSub();
+        }
+
+        private void SubButtonTeam2_Click(object sender, RoutedEventArgs e)
+        {
+            var subButton = (Button)sender;
+            var player = subButton.DataContext as Player;
+            if (player == null) return;
+
+            if (pendingSubPlayer == null)
+            {
+                pendingSubPlayer = player;
+                pendingSubButton = subButton;
+                subButton.Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xA5, 0x00));
+                subButton.Foreground = Brushes.Black;
+                subButton.Content = "CANCEL";
+                return;
+            }
+
+            // Cancel
+            if (pendingSubPlayer == player)
+            {
+                ResetPendingSub();
+                return;
+            }
+
+            bool pendingIsTeam2 = team2Players.Contains(pendingSubPlayer);
+            bool clickedIsTeam2 = team2Players.Contains(player);
+
+            if (pendingIsTeam2 != clickedIsTeam2)
+            {
+                MessageBox.Show("Substitutions must be between two players on the same team.",
+                    "Invalid Substitution", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ResetPendingSub();
+                return;
+            }
+
+            var zones = pendingIsTeam2 ? team2Zones : team1Zones;
+            int idxA = zones.IndexOf(pendingSubPlayer);
+            int idxB = zones.IndexOf(player);
+
+            if (idxA == -1 && idxB == -1)
+            {
+                MessageBox.Show("At least one of the two selected players must currently be on court.",
+                    "Invalid Substitution", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ResetPendingSub();
+                return;
+            }
+
+            if (idxA >= 0) zones[idxA] = player;
+            if (idxB >= 0) zones[idxB] = pendingSubPlayer;
+
+            RefreshIconDisplay();
+            ResetPendingSub();
+        }
+
+        private void ResetPendingSub()
+        {
+            if (pendingSubButton != null)
+            {
+                pendingSubButton.ClearValue(Button.BackgroundProperty);
+                pendingSubButton.ClearValue(Button.ForegroundProperty);
+                pendingSubButton.Content = "SUB";
+            }
+            pendingSubPlayer = null;
+            pendingSubButton = null;
+        }
     }
 }

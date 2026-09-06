@@ -148,19 +148,29 @@
 
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Margin="4" Padding="0"
-                                        Width="90" Height="90"
-                                        Click="PlayerButton_Click"
-                                        MouseEnter="PlayerButton_MouseEnter"
-                                        MouseLeave="PlayerButton_MouseLeave">
-                                    <Grid>
-                                        <Image Source="{Binding FaceShotPath}" Width="90" Height="90" Stretch="UniformToFill"
-                                               Visibility="{Binding ImageVisibility}" ImageFailed="FaceImage_ImageFailed"/>
-                                        <TextBlock Text="{Binding FullName}" FontSize="11" FontWeight="Bold" TextWrapping="Wrap"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
-                                                   Visibility="{Binding NameVisibility}"/>
-                                    </Grid>
-                                </Button>
+                                <Grid Width="90" Height="120" Margin="4">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="90"/>
+                                        <RowDefinition Height="18"/>
+                                    </Grid.RowDefinitions>
+                                    <Button Margin="4" Padding="0"
+                                            Width="90" Height="90"
+                                            Click="PlayerButton_Click"
+                                            MouseEnter="PlayerButton_MouseEnter"
+                                            MouseLeave="PlayerButton_MouseLeave">
+                                        <Grid>
+                                            <Image Source="{Binding FaceShotPath}" Width="90" Height="90" Stretch="UniformToFill"
+                                                   Visibility="{Binding ImageVisibility}" ImageFailed="FaceImage_ImageFailed"/>
+                                            <TextBlock Text="{Binding FullName}" FontSize="11" FontWeight="Bold" TextWrapping="Wrap"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                                                       Visibility="{Binding NameVisibility}"/>
+                                        </Grid>
+                                    </Button>
+
+                                    <Button x:Name="SubButton" Grid.Row="1" Content="SUB" FontSize="9" FontWeight="Bold"
+                                        Background="#2E333A" Foreground="#FFA500" BorderThickness="0" Height="20"
+                                        Click="SubButtonTeam1_Click"/>
+                                </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -186,19 +196,29 @@
 
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Margin="4" Padding="0"
-                                        Width="90" Height="90"
-                                        Click="PlayerButton_Click"
-                                        MouseEnter="PlayerButton_MouseEnter"
-                                        MouseLeave="PlayerButton_MouseLeave">
-                                    <Grid>
-                                        <Image Source="{Binding FaceShotPath}" Width="90" Height="90" Stretch="UniformToFill"
-                                               ImageFailed="FaceImage_ImageFailed"/>
-                                        <TextBlock Text="{Binding FullName}" FontSize="11" FontWeight="Bold" TextWrapping="Wrap"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
-                                                   Visibility="Collapsed"/>
-                                    </Grid>
-                                </Button>
+                                <Grid Width="90" Height="120" Margin="4">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="90"/>
+                                        <RowDefinition Height="18"/>
+                                    </Grid.RowDefinitions>
+                                    <Button Margin="4" Padding="0"
+                                            Width="90" Height="90"
+                                            Click="PlayerButton_Click"
+                                            MouseEnter="PlayerButton_MouseEnter"
+                                            MouseLeave="PlayerButton_MouseLeave">
+                                        <Grid>
+                                            <Image Source="{Binding FaceShotPath}" Width="90" Height="90" Stretch="UniformToFill"
+                                                   ImageFailed="FaceImage_ImageFailed"/>
+                                            <TextBlock Text="{Binding FullName}" FontSize="11" FontWeight="Bold" TextWrapping="Wrap"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                                                       Visibility="Collapsed"/>
+                                        </Grid>
+                                    </Button>
+
+                                    <Button x:Name="SubButton" Grid.Row="1" Content="SUB" FontSize="9" FontWeight="Bold"
+                                        Background="#2E333A" Foreground="#FFA500" BorderThickness="0" Height="20"
+                                        Click="SubButtonTeam2_Click"/>
+                                </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
